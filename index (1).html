@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comandos do Bot</title>
+<meta name="claude:search" content="Página de referência roxa com um mockup de chat animado mostrando comandos de um bot de WhatsApp em ação (economia, IA, jogos, administração), fundo com gradiente que muda de cor lentamente, cada comando pode ser clicado para ver um exemplo de uso.">
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg-0: #120a1f;
+    --bg-1: #1d1033;
+    --panel: #221336;
+    --panel-line: #3a2459;
+    --ink: #f3edfb;
+    --ink-dim: #b8a8d6;
+    --accent: #b388ff;
+    --accent-2: #ff9ee0;
+    --accent-3: #7ad7ff;
+    --bubble-user: #392463;
+    --bubble-bot: #4a1f73;
+  }
+  :root:not([data-theme="light"]) { color-scheme: dark; }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg-0: #f3edff;
+      --bg-1: #e7dbff;
+      --panel: #ffffff;
+      --panel-line: #d8c8f5;
+      --ink: #221336;
+      --ink-dim: #5c4a80;
+      --accent: #8a3ffc;
+      --accent-2: #d63cc8;
+      --accent-3: #2d8fd1;
+      --bubble-user: #ece2ff;
+      --bubble-bot: #8a3ffc;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0;
+    background: var(--bg-0);
+    color: var(--ink);
+    font-family: Inter, system-ui, sans-serif;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    overflow-x: hidden;
+  }
+  h1, h2, .brand { font-family: "Space Grotesk", Inter, sans-serif; }
+
+  .aurora {
+    position: fixed;
+    inset: -20% -20%;
+    z-index: -1;
+    background:
+      radial-gradient(45% 35% at 20% 20%, var(--accent) 0%, transparent 70%),
+      radial-gradient(40% 30% at 85% 15%, var(--accent-3) 0%, transparent 70%),
+      radial-gradient(50% 40% at 60% 85%, var(--accent-2) 0%, transparent 70%),
+      var(--bg-1);
+    filter: blur(60px) saturate(1.3);
+    opacity: 0.55;
+    animation: drift 22s ease-in-out infinite alternate, hue 30s linear infinite;
+  }
+  @keyframes drift {
+    from { transform: translate(0,0) scale(1); }
+    to   { transform: translate(3%, -2%) scale(1.08); }
+  }
+  @keyframes hue {
+    from { filter: blur(60px) saturate(1.3) hue-rotate(0deg); }
+    to   { filter: blur(60px) saturate(1.3) hue-rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aurora { animation: none; }
+  }
+
+  header {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 56px 24px 20px;
+    text-align: left;
+  }
+  .brand { font-size: 0.85rem; letter-spacing: 0.02em; color: var(--ink-dim); margin-bottom: 14px; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; margin: 0 0 14px; }
+  header p { max-width: 54ch; color: var(--ink-dim); font-size: 1.05rem; line-height: 1.55; margin: 0; }
+
+  main { max-width: 920px; margin: 0 auto; padding: 10px 24px 80px; }
+
+  /* ---- demo do celular ---- */
+  .demo-wrap { display: flex; justify-content: center; margin: 32px 0 56px; }
+  .phone {
+    width: min(100%, 300px);
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 26px;
+    padding: 14px 14px 18px;
+    box-shadow: 0 30px 80px -30px rgba(90, 40, 160, 0.5);
+  }
+  .phone-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; margin: -14px -14px 10px;
+    background: #1f3b31; border-radius: 26px 26px 0 0;
+    color: #e7f5ee; font-size: 0.85rem;
+  }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); flex-shrink: 0; }
+  .phone-head .name { font-weight: 600; }
+  .phone-head .status { font-size: 0.72rem; color: #9fd9bd; }
+  .wa-bg {
+    background: #0b141a;
+    border-radius: 0 0 4px 4px;
+    padding: 14px 10px 10px;
+    margin: 0 -14px -18px;
+  }
+  .chat { min-height: 230px; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end; padding-bottom: 8px; }
+  .bubble {
+    max-width: 82%;
+    padding: 8px 12px 9px;
+    border-radius: 9px;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: pop 0.35s ease forwards;
+    position: relative;
+  }
+  @keyframes pop { to { opacity: 1; transform: translateY(0); } }
+  .bubble.user { align-self: flex-end; background: #005c4b; color: #e9fff6; border-bottom-right-radius: 2px; }
+  .bubble.bot { align-self: flex-start; background: #202c33; color: #f0f0f0; border-bottom-left-radius: 2px; }
+  .ticks { font-size: 0.68rem; color: #53bdeb; margin-left: 6px; }
+  .typing { align-self: flex-start; display: flex; gap: 4px; padding: 10px 13px; background: #202c33; border-radius: 9px; border-bottom-left-radius: 2px; }
+  .typing span { width: 6px; height: 6px; border-radius: 50%; background: #8696a0; animation: bounce 1s infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.15s; }
+  .typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce { 0%,60%,100%{ transform: translateY(0); } 30%{ transform: translateY(-4px); } }
+  .steps { display: flex; justify-content: center; gap: 18px; margin: 14px 0 0; font-size: 0.8rem; color: var(--ink-dim); flex-wrap: wrap; }
+  .steps span.on { color: var(--accent); font-weight: 600; }
+
+  /* ---- categorias / comandos ---- */
+  .cat { margin: 44px 0; }
+  .cat h2 { font-size: 1.1rem; margin: 0 0 4px; }
+  .cat .sub { color: var(--ink-dim); font-size: 0.9rem; margin: 0 0 16px; }
+
+  .cmd {
+    border-top: 1px solid var(--panel-line);
+    padding: 14px 0;
+  }
+  .cmd:last-child { border-bottom: 1px solid var(--panel-line); }
+  .cmd summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    justify-content: space-between;
+  }
+  .cmd summary::-webkit-details-marker { display: none; }
+  .cmd-name { font-family: "Space Grotesk", sans-serif; color: var(--accent); font-size: 1rem; white-space: nowrap; }
+  .cmd-desc { color: var(--ink-dim); font-size: 0.92rem; text-align: right; }
+  .cmd-example {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 12px;
+    font-size: 0.88rem;
+  }
+  .cmd-example .u { color: var(--accent-3); }
+  .cmd-example .b { color: var(--accent-2); margin-top: 4px; }
+
+  footer { text-align: center; color: var(--ink-dim); font-size: 0.85rem; padding: 20px 24px 50px; }
+
+  @media (max-width: 560px) {
+    .cmd summary { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .cmd-desc { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="aurora"></div>
+
+<header>
+  <div class="brand">⚡ bot do grupo</div>
+  <h1>Tudo que o bot sabe fazer, num lugar só.</h1>
+  <p>Olha o bot funcionando de verdade no WhatsApp aqui embaixo, e depois clica em qualquer comando pra ver um exemplo de uso.</p>
+</header>
+
+<main>
+  <div class="demo-wrap">
+    <div class="phone">
+      <div class="phone-head">
+        <div class="avatar"></div>
+        <div><div class="name">Bot do grupo</div><div class="status" id="status">online</div></div>
+      </div>
+      <div class="wa-bg"><div class="chat" id="chat"></div></div>
+    </div>
+  </div>
+  <p class="steps" id="steps">
+    <span data-s="0">1. abre a conversa</span>
+    <span data-s="1">2. digita o comando</span>
+    <span data-s="2">3. bot responde na hora</span>
+  </p>
+
+  <section class="cat">
+    <h2>Economia</h2>
+    <p class="sub">moedas pra trabalhar, apostar e disputar com o grupo</p>
+
+    <details class="cmd"><summary><span class="cmd-name">!saldo</span><span class="cmd-desc">mostra quantas moedas você tem</span></summary>
+      <div class="cmd-example"><div class="u">você: !saldo</div><div class="b">bot: 💰 você tem 340 moedas</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!trabalhar</span><span class="cmd-desc">ganha moedas trabalhando, com tempo de espera</span></summary>
+      <div class="cmd-example"><div class="u">você: !trabalhar</div><div class="b">bot: 👷 você trabalhou e ganhou 25 moedas</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!garimpar</span><span class="cmd-desc">outra forma de ganhar moedas, minerando</span></summary>
+      <div class="cmd-example"><div class="u">você: !garimpar</div><div class="b">bot: ⛏️ encontrou 12 moedas na mina</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!transferir @pessoa valor</span><span class="cmd-desc">manda moedas pra alguém do grupo</span></summary>
+      <div class="cmd-example"><div class="u">você: !transferir @marcos 50</div><div class="b">bot: ✅ você enviou 50 moedas pro Marcos</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!apostar valor</span><span class="cmd-desc">aposta moedas, pode dobrar ou perder tudo</span></summary>
+      <div class="cmd-example"><div class="u">você: !apostar 100</div><div class="b">bot: 🎲 deu sorte! você ganhou 100 moedas</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!roubar @pessoa</span><span class="cmd-desc">tenta roubar moedas de alguém (pode falhar)</span></summary>
+      <div class="cmd-example"><div class="u">você: !roubar @marcos</div><div class="b">bot: 🕵️ você roubou 18 moedas do Marcos</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!rankmoedas</span><span class="cmd-desc">ranking de quem tem mais moedas no grupo</span></summary>
+      <div class="cmd-example"><div class="u">você: !rankmoedas</div><div class="b">bot: 🏆 1º Marcos — 2340 · 2º Lia — 1870 · 3º você — 340</div></div></details>
+  </section>
+
+  <section class="cat">
+    <h2>Downloads</h2>
+    <p class="sub">baixa mídia de outros lugares direto no zap</p>
+
+    <details class="cmd"><summary><span class="cmd-name">!video link</span><span class="cmd-desc">baixa um vídeo a partir do link</span></summary>
+      <div class="cmd-example"><div class="u">você: !video https://...</div><div class="b">bot: 🎬 baixando e enviando o vídeo...</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!musica nome</span><span class="cmd-desc">baixa uma música em áudio</span></summary>
+      <div class="cmd-example"><div class="u">você: !musica ivete sangalo - festa</div><div class="b">bot: 🎵 aqui está o áudio</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!tiktok link</span><span class="cmd-desc">baixa um vídeo do TikTok sem marca d'água</span></summary>
+      <div class="cmd-example"><div class="u">você: !tiktok https://tiktok.com/...</div><div class="b">bot: 📥 vídeo do TikTok enviado</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!baixarfig</span><span class="cmd-desc">transforma uma figurinha em imagem/vídeo normal</span></summary>
+      <div class="cmd-example"><div class="u">você: !baixarfig (respondendo uma figurinha)</div><div class="b">bot: 🖼️ aqui está em formato normal</div></div></details>
+  </section>
+
+  <section class="cat">
+    <h2>IA e criação</h2>
+    <p class="sub">pergunta, pede imagem, cria figurinha</p>
+
+    <details class="cmd"><summary><span class="cmd-name">!ia pergunta</span><span class="cmd-desc">manda qualquer pergunta pra IA responder</span></summary>
+      <div class="cmd-example"><div class="u">você: !ia qual a capital do Japão?</div><div class="b">bot: Tóquio 🇯🇵</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!imagem descrição</span><span class="cmd-desc">gera uma imagem a partir de uma descrição</span></summary>
+      <div class="cmd-example"><div class="u">você: !imagem um gato astronauta na lua</div><div class="b">bot: 🎨 imagem gerada e enviada</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!figurinha</span><span class="cmd-desc">transforma a foto/vídeo que você mandar em figurinha</span></summary>
+      <div class="cmd-example"><div class="u">você: !figurinha (respondendo uma foto ou vídeo)</div><div class="b">bot: 🖼️ figurinha criada</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!menu tudo</span><span class="cmd-desc">lista todos os comandos disponíveis, por categoria</span></summary>
+      <div class="cmd-example"><div class="u">você: !menu tudo</div><div class="b">bot: ✨ CENTRAL DO BOT ✨ 📦 Downloads 🎨 Criação 🎬 Utilidades 🎉 Diversão 📊 Grupo</div></div></details>
+  </section>
+
+  <section class="cat">
+    <h2>Utilidades</h2>
+    <p class="sub">informações rápidas do dia a dia</p>
+
+    <details class="cmd"><summary><span class="cmd-name">!filme nome</span><span class="cmd-desc">busca informações sobre um filme</span></summary>
+      <div class="cmd-example"><div class="u">você: !filme interestelar</div><div class="b">bot: 🎬 Interestelar (2014) — nota 8.6</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!clima cidade</span><span class="cmd-desc">mostra a previsão do tempo de uma cidade</span></summary>
+      <div class="cmd-example"><div class="u">você: !clima recife</div><div class="b">bot: ☀️ 29°C, poucas nuvens</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!dolar</span><span class="cmd-desc">mostra a cotação atual do dólar</span></summary>
+      <div class="cmd-example"><div class="u">você: !dolar</div><div class="b">bot: 💵 R$ 5,42</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!traduzir texto</span><span class="cmd-desc">traduz um texto pra outro idioma</span></summary>
+      <div class="cmd-example"><div class="u">você: !traduzir good morning</div><div class="b">bot: 🌐 bom dia</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!cantada</span><span class="cmd-desc">manda uma cantada aleatória</span></summary>
+      <div class="cmd-example"><div class="u">você: !cantada</div><div class="b">bot: 😏 você é tipo wifi, eu sinto uma conexão</div></div></details>
+  </section>
+
+  <section class="cat">
+    <h2>Diversão e jogos</h2>
+    <p class="sub">brincadeiras e jogos pro grupo</p>
+
+    <details class="cmd"><summary><span class="cmd-name">!ship @pessoa1 @pessoa2</span><span class="cmd-desc">calcula a % de combinação entre duas pessoas</span></summary>
+      <div class="cmd-example"><div class="u">você: !ship @ana @joao</div><div class="b">bot: 💘 87% de compatibilidade!</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!sorte</span><span class="cmd-desc">diz sua sorte do dia</span></summary>
+      <div class="cmd-example"><div class="u">você: !sorte</div><div class="b">bot: 🍀 hoje é seu dia de sorte!</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!duelo @pessoa</span><span class="cmd-desc">desafia alguém pra um duelo aleatório</span></summary>
+      <div class="cmd-example"><div class="u">você: !duelo @marcos</div><div class="b">bot: ⚔️ você venceu o duelo!</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!cassino valor</span><span class="cmd-desc">aposta moedas no cassino do grupo</span></summary>
+      <div class="cmd-example"><div class="u">você: !cassino 50</div><div class="b">bot: 🎰 você ganhou 120 moedas!</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!roast @pessoa</span><span class="cmd-desc">manda uma zoeira pesada em alguém</span></summary>
+      <div class="cmd-example"><div class="u">você: !roast @marcos</div><div class="b">bot: 🔥 Marcos, até o wifi te dá unfollow</div></div></details>
+  </section>
+
+  <section class="cat">
+    <h2>Grupo</h2>
+    <p class="sub">informações sobre o grupo e quem está nele</p>
+
+    <details class="cmd"><summary><span class="cmd-name">!perfil</span><span class="cmd-desc">mostra seu perfil dentro do bot</span></summary>
+      <div class="cmd-example"><div class="u">você: !perfil</div><div class="b">bot: 👤 nível 5 · 340 moedas · membro desde out/2026</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!nivel</span><span class="cmd-desc">mostra seu nível e quanto falta pro próximo</span></summary>
+      <div class="cmd-example"><div class="u">você: !nivel</div><div class="b">bot: 📈 nível 5 — faltam 80 pontos pro nível 6</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!ping</span><span class="cmd-desc">mostra se o bot está online e a velocidade de resposta</span></summary>
+      <div class="cmd-example"><div class="u">você: !ping</div><div class="b">bot: 🏓 pong! 120ms</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!marcartodos</span><span class="cmd-desc">marca todo mundo do grupo numa mensagem</span></summary>
+      <div class="cmd-example"><div class="u">admin: !marcartodos reunião às 20h</div><div class="b">bot: 📢 @todos reunião às 20h</div></div></details>
+  </section>
+
+  <section class="cat">
+    <h2>Administração do grupo</h2>
+    <p class="sub">só pra admins cuidarem do grupo</p>
+
+    <details class="cmd"><summary><span class="cmd-name">!banir @pessoa</span><span class="cmd-desc">remove alguém do grupo</span></summary>
+      <div class="cmd-example"><div class="u">admin: !banir @spammer</div><div class="b">bot: 🚫 usuário removido do grupo</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!antilink on/off</span><span class="cmd-desc">apaga links postados por quem não é admin</span></summary>
+      <div class="cmd-example"><div class="u">admin: !antilink on</div><div class="b">bot: 🔗 antilink ativado neste grupo</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!bemvindo on/off</span><span class="cmd-desc">manda uma mensagem automática pra quem entra</span></summary>
+      <div class="cmd-example"><div class="u">admin: !bemvindo on</div><div class="b">bot: 👋 mensagens de boas-vindas ativadas</div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!desligar / !ligar</span><span class="cmd-desc">liga ou desliga o bot só neste grupo</span></summary>
+      <div class="cmd-example"><div class="u">admin: !desligar</div><div class="b">bot: 🔴 Bot desligado neste grupo</div></div></details>
+  </section>
+
+  <section class="cat">
+    <h2>Utilidades</h2>
+    <p class="sub">informações rápidas sobre o próprio bot</p>
+
+    <details class="cmd"><summary><span class="cmd-name">!site</span><span class="cmd-desc">manda o link ativo do bot/túnel</span></summary>
+      <div class="cmd-example"><div class="u">você: !site</div><div class="b">bot: 🔗 <a href="https://seu-link.trycloudflare.com/link" style="color:var(--accent-3)">https://seu-link.trycloudflare.com/link</a></div></div></details>
+
+    <details class="cmd"><summary><span class="cmd-name">!info</span><span class="cmd-desc">mostra status técnico do bot</span></summary>
+      <div class="cmd-example"><div class="u">você: !info</div><div class="b">bot: 🤖 Node v20 · 💻 android arm64 · 🧠 RAM livre: 540 MB</div></div></details>
+  </section>
+</main>
+
+<footer>feito pra organizar os comandos do grupo</footer>
+
+<script>
+  const script = [
+    { u: "!saldo", b: "💰 você tem 340 moedas" },
+    { u: "!figurinha", b: "🖼️ figurinha criada" },
+    { u: "!clima recife", b: "☀️ 29°C, poucas nuvens" },
+    { u: "!ping", b: "🏓 pong! 120ms" },
+  ];
+
+  const chat = document.getElementById("chat");
+  const statusEl = document.getElementById("status");
+  const stepEls = document.querySelectorAll("#steps span");
+  let i = 0;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function clear() { chat.innerHTML = ""; }
+  function setStep(n) { stepEls.forEach((el, idx) => el.classList.toggle("on", idx === n)); }
+
+  function addBubble(cls, text, withTicks) {
+    const el = document.createElement("div");
+    el.className = "bubble " + cls;
+    el.textContent = text;
+    if (withTicks) {
+      const t = document.createElement("span");
+      t.className = "ticks";
+      t.textContent = "✓✓";
+      el.appendChild(t);
+    }
+    chat.appendChild(el);
+    return el;
+  }
+
+  function addTyping() {
+    const el = document.createElement("div");
+    el.className = "typing";
+    el.innerHTML = "<span></span><span></span><span></span>";
+    chat.appendChild(el);
+    return el;
+  }
+
+  async function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  async function runStep() {
+    clear();
+    setStep(0);
+    statusEl.textContent = "online";
+    await wait(500);
+    setStep(1);
+    const step = script[i % script.length];
+    addBubble("user", step.u, true);
+    await wait(500);
+    setStep(2);
+    statusEl.textContent = "digitando...";
+    const t = addTyping();
+    await wait(650);
+    t.remove();
+    statusEl.textContent = "online";
+    addBubble("bot", step.b, false);
+    i++;
+    await wait(reduced ? 1600 : 2600);
+    runStep();
+  }
+
+  runStep();
+</script>
+</body>
+</html>
